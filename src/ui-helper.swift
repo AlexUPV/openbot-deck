@@ -48,6 +48,7 @@ guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "
     ?? NSWorkspace.shared.runningApplications.first(where: { $0.bundleURL?.lastPathComponent == "OpenBot.app" }) else {
     fail("Abre OpenBot primero")
 }
+let navigationLabels = ["Navegación de agentes", "Agent navigation"]
 let root = AXUIElementCreateApplication(app.processIdentifier)
 AXUIElementSetAttributeValue(root, "AXManualAccessibility" as CFString, kCFBooleanTrue)
 if !["selection", "state", "check-voice", "check-chat"].contains(command) {
@@ -59,7 +60,7 @@ let focused = attr(root, kAXFocusedWindowAttribute)
 let focusWindows: [AXUIElement] = focused.map { [unsafeBitCast($0, to: AXUIElement.self)] } ?? []
 let windows = focusWindows + (attr(root, kAXWindowsAttribute) as? [AXUIElement] ?? [])
     + children(root).filter { text($0, kAXRoleAttribute) == kAXWindowRole }
-guard let window = (windows + [root]).first(where: { find($0, depth: 0, { label($0) == "Navegación de agentes" }) != nil }) else {
+guard let window = (windows + [root]).first(where: { find($0, depth: 0, { navigationLabels.contains(label($0)) }) != nil }) else {
     fail("No se encuentra la ventana principal de OpenBot")
 }
 let startVoice = ["Iniciar conversación por voz", "Start voice conversation"]
@@ -77,14 +78,14 @@ func voiceState() -> [String: Any] {
     let push = control(["Pulsar para hablar", "Push to talk"])
     let voicePanel = find(window, { text($0, kAXRoleAttribute) == kAXGroupRole && (label($0).hasPrefix("Conversación por voz con ") || label($0).hasPrefix("Voice conversation with ")) })
     let phase = voicePanel.flatMap { find($0, { text($0, kAXRoleAttribute) == kAXStaticTextRole && ["Escuchando", "Silenciado", "Pensando", "Hablando", "Iniciando", "Sin conexión", "Listening", "Muted", "Thinking", "Speaking", "Starting", "Offline"].contains(text($0, kAXValueAttribute)) }) }
-    return ["live": live, "muted": mute.map(selected) ?? false,
+    return ["live": live, "liveAvailable": live || control(startVoice) != nil, "muted": mute.map(selected) ?? false,
             "push": push.map(selected) ?? false, "speed": speed.map(label) ?? "",
             "phase": phase.map { text($0, kAXValueAttribute) } ?? "",
             "dictation": control(stopDictation) != nil ? "recording" : control(cancelDictation) != nil ? "busy" : control(startDictation) != nil ? "idle" : "unavailable"]
 }
 if command == "selection" || command == "state" {
     let names = Array(args.dropFirst())
-    let nav = find(window, { label($0) == "Navegación de agentes" })
+    let nav = find(window, { navigationLabels.contains(label($0)) })
     let row = nav.flatMap { find($0, { text($0, kAXRoleAttribute) == kAXCheckBoxRole && selected($0) }) }
     let name = row.flatMap { item in names.first(where: { label(item) == $0 || label(item).hasPrefix($0 + ",") || label(item).hasPrefix($0 + ".") }) } ?? ""
     if command == "selection" { print(name) }
@@ -123,9 +124,9 @@ if ["voice", "check-voice", "live", "mute", "interrupt", "mode", "speed", "cance
 guard command == "chat" || command == "check-chat", args.count >= 2 else { fail("Acción desconocida") }
 let name = args[1]
 let sections = Array(args.dropFirst(2))
-guard let nav = find(window, { label($0) == "Navegación de agentes" }) else { fail("Barra lateral no disponible") }
+guard let nav = find(window, { navigationLabels.contains(label($0)) }) else { fail("Barra lateral no disponible") }
 func target() -> AXUIElement? {
-    let currentNav = find(window, { label($0) == "Navegación de agentes" }) ?? nav
+    let currentNav = find(window, { navigationLabels.contains(label($0)) }) ?? nav
     return find(currentNav, { text($0, kAXRoleAttribute) == kAXCheckBoxRole && (label($0) == name || label($0).hasPrefix(name + ",") || label($0).hasPrefix(name + ".")) })
 }
 if command == "check-chat" {

@@ -55,7 +55,9 @@ export function voiceImage(kind = 'voice', state = {}) {
   const muted = state.muted === true;
   const recording = state.dictation === 'recording';
   const busy = state.dictation === 'busy';
-  const available = !['mute', 'interrupt', 'speed'].includes(kind) || live;
+  const available = kind === 'voice' ? ['idle', 'recording', 'busy'].includes(state.dictation)
+    : kind === 'live' ? state.liveAvailable === true || live
+    : !['mute', 'interrupt', 'speed'].includes(kind) || live;
   const active = (kind === 'live' && live) || (kind === 'voice' && recording) || (kind === 'updates' && state.state === 'available');
   const disabled = !available || (kind === 'mute' && muted) || (kind === 'cancel-dictation' && !recording && !busy) || (kind === 'updates' && ['unconfigured','error'].includes(state.state));
   const accent = disabled ? controlsPalette.disabled : active ? controlsPalette.bright : controlsPalette.dim;

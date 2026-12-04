@@ -66,6 +66,8 @@ npm run package
 
 The implementation uses a local Stream Deck WebSocket, read-only SQLite metadata queries and a small native Accessibility helper. It does not read conversation message bodies from the database, edit OpenBot's database, capture audio itself or manage provider credentials. Native control depends on internal UI labels and database schema; application updates may break it. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+The GitHub workflow runs source logic and fictional database/control tests on Linux. It does not certify macOS Accessibility, the native helper build, microphone capture or real voice playback; native builds and GUI checks must be performed on macOS.
+
 ## A seed for others to continue
 
 Version 0.1.0 is a starting point. The originating repository is intended as a frozen reference, not a maintained contribution queue. Please fork it and run your own continuation under the MIT license. Do not expect issues, pull requests, automatic merging or support to be managed here. A recommended continuation may be linked later if its maintainer agrees. Forks must choose their own release source; this project never silently switches update trust to someone else.

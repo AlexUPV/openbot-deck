@@ -66,6 +66,8 @@ npm run package
 
 Utiliza un WebSocket local con Stream Deck, metadatos SQLite en modo lectura y un pequeño auxiliar nativo de accesibilidad. No lee los mensajes de la base de datos, modifica la BD de OpenBot, captura audio por sí mismo ni administra credenciales. Depende de etiquetas internas y del esquema de OpenBot; una actualización puede romperlo. Más información en [docs/ARCHITECTURE.es.md](docs/ARCHITECTURE.es.md).
 
+El flujo de GitHub ejecuta en Linux las pruebas de lógica y los datos/controles ficticios. No acredita accesibilidad de macOS, compilación del auxiliar nativo, captura de micrófono ni reproducción real; esas comprobaciones deben hacerse en macOS.
+
 ## Una semilla para que otros continúen
 
 La versión 0.1.0 se ofrece como punto de partida. El repositorio de origen está pensado como referencia congelada, no como una cola de aportaciones mantenida. Haz un fork y desarrolla tu propia continuación bajo licencia MIT. No se promete atender incidencias, pull requests, integraciones ni soporte. Podría enlazarse una continuación recomendada si su responsable acepta. Cada fork debe elegir su propia fuente de actualizaciones; nunca se cambia automáticamente la confianza a otra persona.
