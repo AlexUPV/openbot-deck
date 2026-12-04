@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><style>
+body{margin:18px;color:#e5eaf3;background:#2d2d2d;font:13px -apple-system,BlinkMacSystemFont,sans-serif}
+button{padding:10px 20px;border:1px solid #5b88bb;border-radius:8px;color:#e5efff;background:#254365;cursor:pointer}
+p{color:#b4c0d0;line-height:1.5}#result{color:#70dbaa}h3{margin:0 0 8px}
+</style></head><body><h3 id="name">OpenBot</h3>
+<p id="description">Selecciona un botón de OpenBot para comprobar su acción.</p>
+<button id="test">Probar acción</button><p id="result" role="status"></p>
+<script>
+let socket,context,action;
+window.connectElgatoStreamDeckSocket=function(port,uuid,registerEvent,info,actionInfo){
+  const details=JSON.parse(actionInfo);context=uuid;action=details.action;
+  const settings=details.payload.settings||{};
+  document.getElementById('name').textContent=settings.name||({toggle:'Seguimiento ON/OFF',voice:'Dictado en el chat activo',live:'Voz en directo',mute:'Micrófono',interrupt:'Interrumpir',speed:'Velocidad',updates:'Versiones','cancel-dictation':'Cancelar dictado'}[settings.kind]||'OpenBot');
+  const descriptions = {
+    toggle: 'ON consulta cada dos segundos. OFF detiene las consultas y las animaciones.',
+    voice: 'Grabar y detener/transcribir al borrador. Nunca pulsa Enviar.',
+    live: 'Inicia o termina la conversación por voz. Los turnos hablados pueden enviarse al agente.',
+    mute: 'Silencia o activa el micrófono de la conversación por voz.',
+    interrupt: 'Interrumpe una respuesta hablada o en preparación. Sin respuesta activa no hace nada.',
+    speed: 'Cambia la velocidad de reproducción de la conversación por voz.',
+    updates: 'Abre las versiones del repositorio configurado localmente. Nunca instala cambios automáticamente.',
+    'cancel-dictation': 'Descarta la grabación del dictado. Sin grabación no hace nada.',
+  };
+  document.getElementById('description').textContent=descriptions[settings.kind]||'Abre este chat existente mediante accesibilidad de macOS.';
+  socket=new WebSocket('ws://127.0.0.1:'+port);
+  socket.onopen=()=>socket.send(JSON.stringify({event:registerEvent,uuid}));
+  socket.onmessage=event=>{const message=JSON.parse(event.data);if(message.event==='sendToPropertyInspector'){
+    document.getElementById('result').textContent=message.payload.message;
+    document.getElementById('result').style.color=message.payload.error?'#ff9292':'#70dbaa';
+  }};
+};
+document.getElementById('test').onclick=()=>{
+  if(socket?.readyState===WebSocket.OPEN){document.getElementById('result').textContent='Ejecutando…';socket.send(JSON.stringify({event:'sendToPlugin',context,action,payload:{command:'test'}}));}
+};
+</script></body></html>
