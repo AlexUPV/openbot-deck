@@ -11,5 +11,6 @@
 - Páginas elegibles, copias privadas y restauración.
 - Código compartible separado de la configuración personal generada.
 - Documentación bilingüe, licencia MIT y avisos de nuevas versiones.
+- Diagnósticos publicados completos para lectores concurrentes.
 
 No acredita compatibilidad general. Cada persona debe comprobar la transcripción y reproducción de voz en su instalación. Se ofrece para que otros continúen mediante forks.

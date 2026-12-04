@@ -39,6 +39,9 @@ test('WebSocket registration, private fixture voice controls and persistent moni
   await new Promise(resolve => server.once('listening',resolve));
   const messages=[];
   let child;
+  let sampling = false;
+  let samplingTask;
+  let samplingError;
   async function waitFor(predicate) {
     for(let i=0;i<80;i++) { if(await predicate()) return; await sleep(100); }
     throw new Error('No llegó el evento esperado');
@@ -58,6 +61,9 @@ test('WebSocket registration, private fixture voice controls and persistent moni
     socket.send(JSON.stringify({event:'willAppear',context:'toggle',payload:{settings:{kind:'toggle'}}}));
     await waitFor(()=>messages.some(m=>m.event==='setImage'));
     assert.match(messages.find(m=>m.event==='setImage').payload.image,/^data:image\/svg\+xml;base64,/);
+    await waitFor(async () => { try { await state(); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; } });
+    sampling = true;
+    samplingTask = (async () => { while (sampling) { await state(); await sleep(1); } })().catch(error => { samplingError = error; });
     for (const kind of ['voice','live','mute','cancel-dictation','channel']) {
       socket.send(JSON.stringify({event:'willAppear',context:kind,payload:{settings:{kind,channelId:'fixture-channel',name:'Old channel'}}}));
     }
@@ -90,7 +96,12 @@ test('WebSocket registration, private fixture voice controls and persistent moni
     await sleep(700);
     assert.equal((await state()).enabled,true);
     assert.ok((await state()).pollCount>0);
+    sampling = false;
+    await samplingTask;
+    assert.ifError(samplingError);
   } finally {
+    sampling = false;
+    if (samplingTask) await samplingTask;
     if(child && child.exitCode===null) {child.kill('SIGTERM');await new Promise(resolve=>child.once('exit',resolve));}
     for(const ws of server.clients)ws.terminate();
     await new Promise(resolve=>server.close(resolve));

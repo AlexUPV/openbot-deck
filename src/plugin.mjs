@@ -52,12 +52,21 @@ const socket = new WebSocket(`ws://127.0.0.1:${options.port}`);
 function send(event, context, payload) {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ event, context, payload }));
 }
+let diagnosticsWrite = Promise.resolve();
 async function diagnostics(error = null) {
-  await writeFile(join(dataDir, 'runtime.json'), JSON.stringify({
+  const payload = JSON.stringify({
     pid: process.pid, enabled, health, pollCount, visibleActions: contexts.size,
     updatedAt: new Date().toISOString(), error, lastUIError, activeName, lastControlEvent, lastAction, voiceState, releaseState,
     agents: [...agents.values()].map(({ id, name, status }) => ({ id, name, status })),
-  }, null, 2), { mode: 0o600 });
+  }, null, 2);
+  const write = async () => {
+    const path = join(dataDir, 'runtime.json');
+    await writeFile(path + '.tmp', payload, { mode: 0o600 });
+    await rename(path + '.tmp', path);
+  };
+  // Serialize callers and publish only complete snapshots; a failed write must not stall later diagnostics.
+  diagnosticsWrite = diagnosticsWrite.then(write, write);
+  return diagnosticsWrite;
 }
 function log(message) { send('logMessage', options.pluginUUID, { message }); }
 function render(context, entry) {
