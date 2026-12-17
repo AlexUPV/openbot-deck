@@ -1,13 +1,13 @@
 import WebSocket from 'ws';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFile, mkdir, writeFile, rename } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, rename, realpath } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSnapshot, readChannels, appIsRunning, openbotHome } from './status.mjs';
 import { checkRelease, currentVersion } from './updates.mjs';
-import { agentImage, toggleImage, voiceImage, channelImage, dataImage, folderImage, backImage } from './images.mjs';
+import { agentImage, toggleImage, voiceImage, channelImage, dataImage, folderImage, backImage, syncImage, threadsImage } from './images.mjs';
 
 const run = promisify(execFile);
 const pluginDir = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -84,8 +84,11 @@ function render(context, entry) {
   if (kind === 'toggle') svg = toggleImage(enabled, health);
   else if (kind === 'updates') svg = voiceImage('updates', releaseState);
   else if (voiceKinds.includes(kind)) svg = voiceImage(kind, voiceState);
-  else if (kind === 'folder') svg = folderImage(entry.settings.name || '', folderState(entry.settings), (Date.now() - animationStart) / 1000);
+  else if (kind === 'folder') svg = folderImage(entry.settings.name || '', folderState(entry.settings), (Date.now() - animationStart) / 1000,
+    enabled && health === 'ready' ? (entry.settings.agentIds || []).reduce((sum, id) => sum + (agents.get(id)?.unread || 0), 0) : 0);
   else if (kind === 'back') svg = backImage();
+  else if (kind === 'sync') svg = syncImage();
+  else if (kind === 'threads') svg = threadsImage();
   else if (kind === 'channel') svg = channelImage(channels.get(entry.settings.channelId)?.name || entry.settings.name, channels.get(entry.settings.channelId)?.name === entry.settings.name ? entry.settings.lines : undefined, enabled && activeName === (channels.get(entry.settings.channelId)?.name || entry.settings.name));
   else {
     const agent = agents.get(entry.settings.agentId) || config.agents.find(a => a.id === entry.settings.agentId);
@@ -219,6 +222,15 @@ async function sectionsFor(id) {
 }
 async function activate(context, settings) {
   if (settings.kind === 'toggle') return toggle(context);
+  if (settings.kind === 'sync') {
+    // The plugin lives in local_dont_share/, next to the source package that rebuilds it.
+    const script = join(dirname(dirname(await realpath(pluginDir))), 'package/setup/sync.py');
+    try {
+      spawn('/usr/bin/python3', ['-B', script], { detached: true, stdio: 'ignore' }).unref();
+      send('showOk', context, {});
+    } catch { send('showAlert', context, {}); }
+    return;
+  }
   if (settings.kind === 'folder' || settings.kind === 'back') {
     const device = contexts.get(context)?.device;
     if (!device || (settings.kind === 'folder' && !settings.profile)) { send('showAlert', context, {}); return; }
@@ -234,7 +246,7 @@ async function activate(context, settings) {
   await diagnostics().catch(() => {});
   try {
     if (settings.kind === 'channel') channels = new Map((await readChannels()).map(c => [c.id, c]));
-    const args = settings.kind === 'updates' ? ['open-release', config.releaseRepository || ''] : voiceKinds.includes(settings.kind) ? [settings.kind] : [
+    const args = settings.kind === 'threads' ? ['threads', activeName || ''] : settings.kind === 'updates' ? ['open-release', config.releaseRepository || ''] : voiceKinds.includes(settings.kind) ? [settings.kind] : [
       'chat', agents.get(settings.agentId)?.name || channels.get(settings.channelId)?.name || settings.name,
       ...await sectionsFor(settings.agentId || settings.channelId),
     ];

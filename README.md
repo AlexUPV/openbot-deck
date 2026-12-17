@@ -1,4 +1,4 @@
-# OpenBot Deck · 0.2.0
+# OpenBot Deck · 0.3.0
 
 [Español](README.es.md) · [Setup](setup/README.md) · [License](LICENSE) · [Project policy](CONTRIBUTING.md)
 
@@ -10,6 +10,7 @@ OpenBot Deck is an independent community experiment connecting the desktop OpenB
 
 - Agent keys open existing chats and show locally observed activity, plush avatars and a selected-chat border.
 - Channel shortcuts select existing channels, including chats in collapsed sidebar sections.
+- Threads and refresh: subfolders and channel threads inside folders, unread counters, a "Hilos" key for task threads and an "Actualizar" key that rebuilds everything after changes in OpenBot.
 - Folders: optional agent folders that mirror the OpenBot sidebar sections, in OpenBot blue, with activity dots while any agent inside is working.
 - Monitoring ON/OFF starts or stops background status queries and animations.
 - Dictation starts/stops OpenBot's speech-to-text into the current draft. A separate button discards the recording. It never presses Send.
@@ -71,7 +72,7 @@ The GitHub workflow runs source logic and fictional database/control tests on Li
 
 ## A seed for others to continue
 
-Versions 0.1.0 and 0.2.0 are starting points. The originating repository is intended as a frozen reference, not a maintained contribution queue. Please fork it and run your own continuation under the MIT license. Do not expect issues, pull requests, automatic merging or support to be managed here. A recommended continuation may be linked later if its maintainer agrees. Forks must choose their own release source; this project never silently switches update trust to someone else.
+Versions 0.1.0 to 0.3.0 are starting points. The originating repository is intended as a frozen reference, not a maintained contribution queue. Please fork it and run your own continuation under the MIT license. Do not expect issues, pull requests, automatic merging or support to be managed here. A recommended continuation may be linked later if its maintainer agrees. Forks must choose their own release source; this project never silently switches update trust to someone else.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md). Bloub artwork/code is used under its own MIT license, reproduced in [docs/LICENSE-Bloub.txt](docs/LICENSE-Bloub.txt).
 

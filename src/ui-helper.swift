@@ -121,6 +121,15 @@ if ["voice", "check-voice", "live", "mute", "interrupt", "mode", "speed", "cance
     print("ok: " + label(button))
     exit(0)
 }
+if command == "threads" {
+    // Threads of the active agent; without one, the global Threads page.
+    let name = args.count >= 2 ? args[1] : ""
+    let own = name.isEmpty ? nil : find(window, { text($0, kAXRoleAttribute) == kAXButtonRole && ["Hilos de " + name, "Threads of " + name, name + " threads"].contains(label($0)) })
+    guard let button = own ?? control(["Hilos", "Threads"]) else { fail("No se encuentran los hilos en OpenBot") }
+    press(button)
+    print("ok: " + label(button))
+    exit(0)
+}
 guard command == "chat" || command == "check-chat", args.count >= 2 else { fail("Acción desconocida") }
 let name = args[1]
 let sections = Array(args.dropFirst(2))

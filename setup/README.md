@@ -29,7 +29,7 @@ The build discovers this computer's agents and channels. It creates a sibling `l
 python3 setup/configure.py --profile '/absolute/path/to/your.sdProfile' --controls-page 2 --agents-page 3 --channel-id 'YOUR_CHANNEL_ID'
 ```
 
-Add `--folders` to group agents into folders that mirror the top-level OpenBot sidebar sections (up to 14 agents per folder). Folders are built into the plugin as bundled profiles: after changing sections in OpenBot, run `npm run install:local` and the configurator again. The first time a folder opens, Stream Deck may ask to install its profile and can take a few seconds.
+Add `--folders` to group agents into folders that mirror the top-level OpenBot sidebar sections (up to 14 items per folder, including subfolders and channel threads). Folders are built into the plugin as bundled profiles: after changing sections in OpenBot, press the "Actualizar" key (or run `python3 setup/sync.py`), which rebuilds and re-applies the pages with the saved settings. The first time a folder opens, Stream Deck may ask to install its profile and can take a few seconds.
 
 Numbers 2 and 3 are examples. The pages must already exist. On reconfiguration, omitting `--channel-id` preserves the previously selected channel shortcuts. More than 13 agents require manual additional pages; automatic setup refuses to omit them.
 
@@ -63,7 +63,7 @@ The restore script saves the current target pages before replacing them. Older c
 npm run package
 ```
 
-Share the resulting `OpenBot_Deck_0.2.0_Source.zip` only. It includes a fixed list of source, tests, setup and documentation. It excludes dependencies, generated plugin files, personal IDs/configuration, screenshots and profile backups. Never share `local_dont_share/` or the whole parent directory.
+Share the resulting `OpenBot_Deck_0.3.0_Source.zip` only. It includes a fixed list of source, tests, setup and documentation. It excludes dependencies, generated plugin files, personal IDs/configuration, screenshots and profile backups. Never share `local_dont_share/` or the whole parent directory.
 
 ## Optional release notifications
 

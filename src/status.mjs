@@ -40,12 +40,21 @@ SELECT a.agent_id AS id,
   json_extract(a.agent_json, '$.avatarHue') AS avatarHue,
   json_extract(a.agent_json, '$.avatarColor') AS avatarColor,
   json_extract(a.agent_json, '$.avatarUrl') AS avatarUrl,
+  -- Unread answers in the agent's main chat after the last read mark; chats never opened count as read.
+  COALESCE((SELECT COUNT(DISTINCT COALESCE(m.turn_id, m.message_id)) FROM projection_thread_messages m
+    WHERE m.thread_id = json_extract(a.agent_json, '$.threadId') AND m.author = 'assistant'
+      AND m.item_type IN ('final_answer', 'agentMessage', 'question_prompt')
+      AND m.created_at > (SELECT MAX(x.created_at) FROM projection_thread_reads r
+        JOIN projection_thread_messages x ON x.thread_id = r.thread_id AND x.message_id = r.through_message_id
+        WHERE r.thread_id = m.thread_id)), 0) AS unread,
   CASE WHEN p.agent_id IS NOT NULL THEN 'waiting'
     WHEN EXISTS(SELECT 1 FROM active x WHERE x.agent_id = a.agent_id) OR COALESCE(d.working,0) > 0 THEN 'working'
     WHEN COALESCE(d.queued,0) > 0 THEN 'queued' ELSE 'ready' END AS status
 FROM projection_agents a
 LEFT JOIN delivery_state d ON d.agent_id = a.agent_id
 LEFT JOIN pending p ON p.agent_id = a.agent_id
+-- Internal OpenBot helpers (e.g. the workflow builder) have no chat to open.
+WHERE a.agent_id NOT LIKE 'openbot-%'
 ORDER BY a.sort_order, a.agent_id;
 `;
 

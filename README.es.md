@@ -1,4 +1,4 @@
-# OpenBot Deck · 0.2.0
+# OpenBot Deck · 0.3.0
 
 [English](README.md) · [Instalación](setup/README.es.md) · [Licencia](LICENSE) · [Política del proyecto](CONTRIBUTING.es.md)
 
@@ -10,6 +10,7 @@ OpenBot Deck es un experimento comunitario independiente que conecta OpenBot de 
 
 - Botones de agentes: abren chats existentes, muestran actividad observada localmente, avatares de peluche y un borde para el chat seleccionado.
 - Accesos a canales, incluidos los que estén dentro de secciones plegadas.
+- Hilos y actualización: subcarpetas e hilos de canal dentro de las carpetas, contador de no leídos, tecla «Hilos» para los hilos de tareas y tecla «Actualizar» que lo regenera todo tras cambios en OpenBot.
 - Carpetas: carpetas opcionales de agentes que reproducen las secciones de la barra lateral de OpenBot, en azul OpenBot, con bolitas de actividad mientras alguno de sus agentes trabaja.
 - Seguimiento ON/OFF: inicia o detiene las consultas de estado y las animaciones.
 - Dictado: inicia/detiene la transcripción al borrador activo. Otro botón permite descartar la grabación. Nunca pulsa Enviar.
@@ -71,7 +72,7 @@ El flujo de GitHub ejecuta en Linux las pruebas de lógica y los datos/controles
 
 ## Una semilla para que otros continúen
 
-Las versiones 0.1.0 y 0.2.0 se ofrecen como punto de partida. El repositorio de origen está pensado como referencia congelada, no como una cola de aportaciones mantenida. Haz un fork y desarrolla tu propia continuación bajo licencia MIT. No se promete atender incidencias, pull requests, integraciones ni soporte. Podría enlazarse una continuación recomendada si su responsable acepta. Cada fork debe elegir su propia fuente de actualizaciones; nunca se cambia automáticamente la confianza a otra persona.
+Las versiones 0.1.0 a 0.3.0 se ofrecen como punto de partida. El repositorio de origen está pensado como referencia congelada, no como una cola de aportaciones mantenida. Haz un fork y desarrolla tu propia continuación bajo licencia MIT. No se promete atender incidencias, pull requests, integraciones ni soporte. Podría enlazarse una continuación recomendada si su responsable acepta. Cada fork debe elegir su propia fuente de actualizaciones; nunca se cambia automáticamente la confianza a otra persona.
 
 Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md), [SECURITY.es.md](SECURITY.es.md) y [CHANGELOG.es.md](CHANGELOG.es.md). Bloub conserva su licencia MIT, incluida en [docs/LICENSE-Bloub.txt](docs/LICENSE-Bloub.txt).
 

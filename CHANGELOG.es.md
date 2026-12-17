@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md)
 
+## 0.3.0 — Hilos, subcarpetas y actualización
+
+- Las carpetas reproducen todas las secciones de la barra lateral de OpenBot, también las subsecciones (como subcarpetas) y los hilos de canal. Las secciones vacías no se muestran.
+- Contador de no leídos en cada carpeta: respuestas de sus agentes que aún no has leído.
+- Nueva tecla «Hilos»: abre los hilos de tareas del agente activo, o la página de hilos.
+- Nueva tecla «Actualizar» en la página de controles: recompila el complemento con los agentes, canales y secciones actuales de OpenBot y vuelve a aplicar las páginas (`setup/sync.py`). Stream Deck se cierra y se abre solo; el registro queda en la carpeta privada.
+- Un único azul OpenBot en todas las teclas, un icono de actualizar más claro y sin línea superior en carpetas y agentes salvo cuando informa de algo (te espera, en cola, errores).
+- Corrección: los agentes internos de OpenBot (como el creador de flujos) ya no aparecen como teclas que no pueden abrir un chat.
+
 ## 0.2.0 — Carpetas
 
 - Carpetas de agentes que reproducen las secciones principales de la barra lateral de OpenBot (`setup/configure.py --folders`). Los agentes sin sección siguen directamente en la página de agentes.

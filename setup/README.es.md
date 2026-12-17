@@ -30,7 +30,7 @@ La compilación descubre tus propios agentes y canales. Genera el complemento y 
 python3 setup/configure.py --profile '/ruta/absoluta/a/tu.sdProfile' --controls-page 2 --agents-page 3 --channel-id 'TU_IDENTIFICADOR_DE_CANAL'
 ```
 
-Añade `--folders` para agrupar los agentes en carpetas que reproducen las secciones principales de la barra lateral de OpenBot (hasta 14 agentes por carpeta). Las carpetas se incluyen en el complemento como perfiles propios: si cambias las secciones en OpenBot, ejecuta `npm run install:local` y el configurador otra vez. La primera vez que se abre una carpeta, Stream Deck puede pedir instalar su perfil y tardar unos segundos.
+Añade `--folders` para agrupar los agentes en carpetas que reproducen las secciones principales de la barra lateral de OpenBot (hasta 14 elementos por carpeta, con subcarpetas e hilos de canal). Las carpetas se incluyen en el complemento como perfiles propios: si cambias las secciones en OpenBot, pulsa la tecla «Actualizar» (o ejecuta `python3 setup/sync.py`), que recompila y vuelve a aplicar las páginas con los ajustes guardados. La primera vez que se abre una carpeta, Stream Deck puede pedir instalar su perfil y tardar unos segundos.
 
 Los números 2 y 3 son ejemplos; puedes elegir otros. Las páginas deben existir. En una reconfiguración puedes omitir `--channel-id` para conservar los canales elegidos antes. El script rechaza páginas con acciones ajenas y no modifica las otras secciones del perfil.
 
@@ -74,4 +74,4 @@ Se conserva en las siguientes compilaciones. Sin repositorio no se hacen consult
 npm run package
 ```
 
-Comparte únicamente `OpenBot_Deck_0.2.0_Source.zip`. Se incluyen archivos de una lista explícita de código, pruebas, documentación e instalación. Quedan fuera dependencias, complementos generados, identificadores personales, capturas, registros y copias de perfiles. Nunca compartas `local_dont_share/` ni el directorio padre completo.
+Comparte únicamente `OpenBot_Deck_0.3.0_Source.zip`. Se incluyen archivos de una lista explícita de código, pruebas, documentación e instalación. Quedan fuera dependencias, complementos generados, identificadores personales, capturas, registros y copias de perfiles. Nunca compartas `local_dont_share/` ni el directorio padre completo.

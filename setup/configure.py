@@ -17,7 +17,7 @@ FOLDER = "com.elgato.streamdeck.profile.openchild"
 
 def action(kind, title, **settings):
     return {"ActionID": str(uuid.uuid4()), "LinkedTitle": True, "Name": title,
-            "Plugin": {"Name": "OpenBot · Agentes", "UUID": PLUGIN_ID, "Version": "0.2.0.0"},
+            "Plugin": {"Name": "OpenBot · Agentes", "UUID": PLUGIN_ID, "Version": "0.3.0.0"},
             "Resources": None, "Settings": {"kind": kind, **settings}, "State": 0,
             "States": [{"Title": "", "ShowTitle": False}], "UUID": PLUGIN_ID + "." + kind}
 
@@ -90,6 +90,11 @@ def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_i
         lines = old["Settings"].get("lines") if old else None
         controls[position] = action("channel", channel["name"], channelId=channel_id,
                                     name=channel["name"], **({"lines": lines} if lines else {}))
+    # Rebuild key; skipped only when five channels fill its row.
+    if "4,1" not in controls:
+        controls["4,1"] = action("sync", "Actualizar")
+    if "0,1" not in controls:
+        controls["0,1"] = action("threads", "Hilos")
     agents = {p: a for p, a in (pages[1]["Controllers"][0].get("Actions") or {}).items()
               if a["UUID"] in NAVIGATION}
     current_agents = pages[1]["Controllers"][0].get("Actions") or {}
