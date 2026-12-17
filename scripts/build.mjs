@@ -119,7 +119,7 @@ const actions = [
 await copyFile('src/inspector.html', `${root}/inspector.html`);
 await writeFile(`${root}/manifest.json`, JSON.stringify({
   $schema: 'https://schemas.elgato.com/streamdeck/plugins/manifest.json',
-  UUID: 'com.community.openbot-agents', Name: 'OpenBot · Agentes', Author: 'OpenBot Stream Deck contributors', Version: '0.3.0.0',
+  UUID: 'com.community.openbot-agents', Name: 'OpenBot · Agentes', Author: 'OpenBot Stream Deck contributors', Version: '0.3.1.0',
   Description: 'Agentes, canales y dictado de OpenBot. Seguimiento local con interruptor ON/OFF.',
   Icon: 'images/agent', Category: 'OpenBot · Agentes', CategoryIcon: 'images/agent',
   CodePath: 'bin/plugin.mjs', SDKVersion: 2, Nodejs: { Version: '20' },

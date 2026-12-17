@@ -2,6 +2,10 @@
 
 [Español](CHANGELOG.es.md)
 
+## 0.3.1 — Icon style
+
+- Every icon uses the same line weight with rounded ends and corners; the refresh icon is a smaller ring whose arrowheads join their arcs in one stroke.
+
 ## 0.3.0 — Threads, subfolders and refresh
 
 - Folders now mirror every OpenBot sidebar section, including subsections (opened as subfolders) and channel threads. Empty sections are skipped.
