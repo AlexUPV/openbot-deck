@@ -96,8 +96,8 @@ export const dataImage = image => `data:image/svg+xml;base64,${Buffer.from(image
 export function syncImage() {
   // Two arrows chasing each other around a ring: the usual "refresh" sign.
   return svg(`<g fill="none" stroke="${blue}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M90.8 55.2a20 20 0 0 0-38.8 6.8l-7-7m7 7l7-7"/>
-  <path d="M53.2 68.8a20 20 0 0 0 38.8-6.8l7 7m-7-7l-7 7"/></g>
+  <path d="M87.3 49.1a20 20 0 0 0-35.3 12.9l-7-7m7 7l7-7"/>
+  <path d="M56.7 74.9a20 20 0 0 0 35.3-12.9l7 7m-7-7l-7 7"/></g>
   ${nameLine('Actualizar', 126)}`, blue);
 }
 

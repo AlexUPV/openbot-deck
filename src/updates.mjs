@@ -1,4 +1,4 @@
-export const currentVersion = '0.3.1';
+export const currentVersion = '0.3.2';
 export function releasesURL(repository) {
   if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repository)) throw new Error('Invalid release repository');
   return `https://github.com/${repository}/releases`;

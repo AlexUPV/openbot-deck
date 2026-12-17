@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## 0.3.2 — Icono de actualizar
+
+- Más separación entre las dos flechas del icono de actualizar.
+
 ## 0.3.1 — Estilo de iconos
 
 - Todos los iconos usan el mismo grosor de trazo con extremos y esquinas redondeados; el icono de actualizar es un anillo más pequeño con cada punta de flecha unida a su arco en un solo trazo.

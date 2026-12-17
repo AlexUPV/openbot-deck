@@ -2,6 +2,10 @@
 
 [Español](CHANGELOG.es.md)
 
+## 0.3.2 — Refresh icon
+
+- More space between the two arrows of the refresh icon.
+
 ## 0.3.1 — Icon style
 
 - Every icon uses the same line weight with rounded ends and corners; the refresh icon is a smaller ring whose arrowheads join their arcs in one stroke.

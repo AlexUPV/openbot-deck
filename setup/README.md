@@ -63,7 +63,7 @@ The restore script saves the current target pages before replacing them. Older c
 npm run package
 ```
 
-Share the resulting `OpenBot_Deck_0.3.1_Source.zip` only. It includes a fixed list of source, tests, setup and documentation. It excludes dependencies, generated plugin files, personal IDs/configuration, screenshots and profile backups. Never share `local_dont_share/` or the whole parent directory.
+Share the resulting `OpenBot_Deck_0.3.2_Source.zip` only. It includes a fixed list of source, tests, setup and documentation. It excludes dependencies, generated plugin files, personal IDs/configuration, screenshots and profile backups. Never share `local_dont_share/` or the whole parent directory.
 
 ## Optional release notifications
 

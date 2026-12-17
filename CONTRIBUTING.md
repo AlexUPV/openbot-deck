@@ -2,7 +2,7 @@
 
 [Español](CONTRIBUTING.es.md)
 
-This repository is an experimental seed (0.1.0, updated to 0.3.1), not an actively maintained upstream. It is intended to be archived after publication. Please do not rely on the original author to review contributions, fix bugs or publish updates.
+This repository is an experimental seed (0.1.0, updated to 0.3.2), not an actively maintained upstream. It is intended to be archived after publication. Please do not rely on the original author to review contributions, fix bugs or publish updates.
 
 You are welcome to fork, modify, redistribute and maintain it under the MIT license. Keep the license notices and third-party licenses. Use your own repository URL for releases, explain your compatibility and security policy, and accept contributions in your own fork if you wish. Do not imply that your fork is endorsed by OpenBot, Elgato or the originating author.
 

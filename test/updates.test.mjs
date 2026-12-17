@@ -12,7 +12,7 @@ test('Release versions use numerical comparison and reject prerelease/executable
 });
 
 test('Release check handles a new, missing, rate-limited or untrusted release', async () => {
-  assert.deepEqual(await checkRelease('example/fictional-project', async () => ({ status: 404 })), { state: 'current', version: '0.3.1' });
+  assert.deepEqual(await checkRelease('example/fictional-project', async () => ({ status: 404 })), { state: 'current', version: '0.3.2' });
   const result = await checkRelease('example/fictional-project', async (url, options) => {
     assert.match(url, /^https:\/\/api\.github\.com\/repos\//);
     assert.equal(options.headers.Authorization, undefined);
