@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md)
 
+## 0.2.0 — Carpetas
+
+- Carpetas de agentes que reproducen las secciones principales de la barra lateral de OpenBot (`setup/configure.py --folders`). Los agentes sin sección siguen directamente en la página de agentes.
+- Botones de carpeta dibujados por el complemento con el estilo azulado de OpenBot y el nombre de la sección abajo.
+- Bolitas de actividad en la carpeta mientras alguno de sus agentes está trabajando (se detienen con el seguimiento en OFF o con OpenBot cerrado).
+- Cada carpeta se distribuye como un perfil incluido en el complemento; al pulsarla se abre y la tecla ← vuelve al perfil anterior. Stream Deck puede pedir instalar cada perfil de carpeta la primera vez, y la primera apertura puede tardar unos segundos.
+- Nuevas acciones de Stream Deck: «Carpeta OpenBot» y «Volver».
+- La reconfiguración solo sustituye las carpetas creadas por esta herramienta; la restauración también las elimina.
+- Corrección: dos copias del perfil en el mismo segundo ya no chocan.
+
 ## 0.1.0 — Semilla experimental
 
 - Estados locales, iconos de peluche, animaciones y borde del chat seleccionado.

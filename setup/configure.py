@@ -12,11 +12,12 @@ PACKAGE = Path(__file__).resolve().parents[1]
 PRIVATE = PACKAGE.parent / "local_dont_share"
 PLUGIN_ID = "com.community.openbot-agents"
 NAVIGATION = {"com.elgato.streamdeck.page.previous", "com.elgato.streamdeck.page.next"}
+FOLDER = "com.elgato.streamdeck.profile.openchild"
 
 
 def action(kind, title, **settings):
     return {"ActionID": str(uuid.uuid4()), "LinkedTitle": True, "Name": title,
-            "Plugin": {"Name": "OpenBot · Agentes", "UUID": PLUGIN_ID, "Version": "0.1.0.0"},
+            "Plugin": {"Name": "OpenBot · Agentes", "UUID": PLUGIN_ID, "Version": "0.2.0.0"},
             "Resources": None, "Settings": {"kind": kind, **settings}, "State": 0,
             "States": [{"Title": "", "ShowTitle": False}], "UUID": PLUGIN_ID + "." + kind}
 
@@ -26,7 +27,7 @@ def fingerprints(root):
             for p in root.rglob("*") if p.is_file()}
 
 
-def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_id=None):
+def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_id=None, folders=False):
     if subprocess.run(["/usr/bin/pgrep", "-x", "Stream Deck"], capture_output=True).returncode == 0:
         raise SystemExit("Quit Stream Deck before changing its profile.")
     if controls_page == agents_page or min(controls_page, agents_page) < 1:
@@ -38,11 +39,18 @@ def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_i
     paths = [profile / "Profiles" / ids[i - 1].upper() / "manifest.json"
              for i in [controls_page, agents_page]]
     pages = [json.loads(p.read_text()) for p in paths]
+    try:
+        previous = json.loads((PRIVATE / "installation.json").read_text())
+    except FileNotFoundError:
+        previous = {}
+    own_folders = set(previous.get("folders", [])) if previous.get("profile") == str(profile) else set()
     for page in pages:
         controllers = page.get("Controllers", [])
         if len(controllers) != 1 or controllers[0]["Type"] != "Keypad":
             raise SystemExit("This installer supports one 5x3 keypad controller per page.")
         for coordinate, item in (controllers[0].get("Actions") or {}).items():
+            if item["UUID"] == FOLDER and page is pages[1] and item.get("Settings", {}).get("ProfileUUID") in own_folders:
+                continue
             if item["UUID"] not in NAVIGATION and not item["UUID"].startswith(PLUGIN_ID + ".") and not (replace_plugin_id and item["UUID"].startswith(replace_plugin_id + ".")):
                 raise SystemExit("An unrelated action occupies a target page; nothing was changed.")
             x, y = map(int, coordinate.split(","))
@@ -56,8 +64,14 @@ def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_i
                        if a.get("Settings", {}).get("kind") == "channel"]
     if len(channel_ids) > 5 or any(c not in available for c in channel_ids):
         raise SystemExit("Choose up to five channel IDs from the local generated config.")
-    if len(config["agents"]) > 13:
-        raise SystemExit("More than 13 agents need additional pages; nothing was changed.")
+    # Folders come from the build (OpenBot sidebar sections, shipped as plugin profiles).
+    groups = config.get("folders", []) if folders else []
+    if folders and not groups:
+        raise SystemExit("The build has no folders; rebuild after grouping agents in OpenBot sections.")
+    grouped = {agent_id for group in groups for agent_id in group["agentIds"]}
+    loose = [a for a in config["agents"] if a["id"] not in grouped]
+    if len(groups) + len(loose) > 13:
+        raise SystemExit("More than 13 agents or folders need additional pages; nothing was changed.")
     controls = {p: a for p, a in existing.items() if a["UUID"] in NAVIGATION}
     for position, kind, name in [
         ("0,0", "toggle", "Seguimiento ON/OFF"), ("1,0", "live", "Voz en directo"),
@@ -79,7 +93,7 @@ def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_i
     agents = {p: a for p, a in (pages[1]["Controllers"][0].get("Actions") or {}).items()
               if a["UUID"] in NAVIGATION}
     current_agents = pages[1]["Controllers"][0].get("Actions") or {}
-    available_agents = {a["id"]: a for a in config["agents"]}
+    available_agents = {a["id"]: a for a in loose}
     placed = set()
     for position, old in current_agents.items():
         agent_id = old.get("Settings", {}).get("agentId")
@@ -88,14 +102,17 @@ def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_i
             agents[position] = action("agent", agent["name"], agentId=agent_id, name=agent["name"])
             placed.add(agent_id)
     slots = [f"{x},{y}" for y in range(3) for x in range(5) if f"{x},{y}" not in agents]
-    remaining = [a for a in config["agents"] if a["id"] not in placed]
-    if len(slots) < len(remaining):
+    remaining = [a for a in loose if a["id"] not in placed]
+    if len(slots) < len(groups) + len(remaining):
         raise SystemExit("Navigation leaves insufficient room for all agents.")
-    for position, agent in zip(slots, remaining):
+    for position, group in zip(slots, groups):
+        agents[position] = action("folder", group["name"], name=group["name"],
+                                  profile=group["profile"], agentIds=group["agentIds"])
+    for position, agent in zip(slots[len(groups):], remaining):
         agents[position] = action("agent", agent["name"], agentId=agent["id"], name=agent["name"])
     pages[0]["Controllers"][0]["Actions"] = controls
     pages[1]["Controllers"][0]["Actions"] = agents
-    backup = PRIVATE / "backups" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S") / profile.name
+    backup = PRIVATE / "backups" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f") / profile.name
     backup.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(profile, backup)
     before = fingerprints(profile)
@@ -103,13 +120,23 @@ def configure(profile, controls_page, agents_page, channel_ids, replace_plugin_i
         temporary = path.with_suffix(".json.tmp")
         temporary.write_text(json.dumps(page, ensure_ascii=False, separators=(",", ":")))
         temporary.replace(path)
+    removed = []
+    for page_id in own_folders:
+        folder_dir = profile / "Profiles" / page_id.upper()
+        if folder_dir.is_dir():
+            shutil.rmtree(folder_dir)
+            removed.append(page_id)
     after = fingerprints(profile)
-    changed = [p for p in before if before[p] != after[p]]
+    changed = [p for p in before if p in after and before[p] != after[p]]
     allowed = {str(p.relative_to(profile)) for p in paths}
-    if not set(changed) <= allowed or before.keys() != after.keys():
+    own = lambda p, ids: Path(p).parts[:2] in {("Profiles", i.upper()) for i in ids}
+    unexpected_keys = {p for p in before.keys() ^ after.keys()
+                       if not own(p, removed)}
+    if not set(changed) <= allowed or unexpected_keys:
         raise RuntimeError("Unexpected profile change; restore the recorded backup.")
     report = {"profile": str(profile), "backup": str(backup), "controlsPage": controls_page,
-              "agentsPage": agents_page, "channelIds": channel_ids, "changed": changed}
+              "agentsPage": agents_page, "channelIds": channel_ids, "changed": changed,
+              "folders": []}
     (PRIVATE / "installation.json").write_text(json.dumps(report, indent=2) + "\n")
     print("Configured and backed up. Only the two target pages changed.")
 
@@ -121,5 +148,7 @@ if __name__ == "__main__":
     parser.add_argument("--agents-page", type=int, required=True)
     parser.add_argument("--replace-plugin-id", help="Explicitly replace actions from a previous plugin ID on these two pages only")
     parser.add_argument("--channel-id", action="append", default=None)
+    parser.add_argument("--folders", action="store_true", help="Group agents into folders following the OpenBot sidebar sections")
     args = parser.parse_args()
-    configure(args.profile.expanduser().resolve(), args.controls_page, args.agents_page, args.channel_id, args.replace_plugin_id)
+    configure(args.profile.expanduser().resolve(), args.controls_page, args.agents_page, args.channel_id,
+              args.replace_plugin_id, args.folders)

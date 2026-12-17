@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSnapshot, readChannels, appIsRunning, openbotHome } from './status.mjs';
 import { checkRelease, currentVersion } from './updates.mjs';
-import { agentImage, toggleImage, voiceImage, channelImage, dataImage } from './images.mjs';
+import { agentImage, toggleImage, voiceImage, channelImage, dataImage, folderImage, backImage } from './images.mjs';
 
 const run = promisify(execFile);
 const pluginDir = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -69,12 +69,23 @@ async function diagnostics(error = null) {
   return diagnosticsWrite;
 }
 function log(message) { send('logMessage', options.pluginUUID, { message }); }
+// A folder is "working" when any agent inside it is; tracking must be on and OpenBot readable.
+function folderState(settings) {
+  if (!enabled || health !== 'ready') return 'ready';
+  return (settings.agentIds || []).some(id => agents.get(id)?.status === 'working') ? 'working' : 'ready';
+}
+function animated(entry) {
+  if (entry.settings.kind === 'folder') return folderState(entry.settings) === 'working';
+  return ['working', 'waiting'].includes(agents.get(entry.settings.agentId)?.status);
+}
 function render(context, entry) {
   const { kind } = entry.settings;
   let svg;
   if (kind === 'toggle') svg = toggleImage(enabled, health);
   else if (kind === 'updates') svg = voiceImage('updates', releaseState);
   else if (voiceKinds.includes(kind)) svg = voiceImage(kind, voiceState);
+  else if (kind === 'folder') svg = folderImage(entry.settings.name || '', folderState(entry.settings), (Date.now() - animationStart) / 1000);
+  else if (kind === 'back') svg = backImage();
   else if (kind === 'channel') svg = channelImage(channels.get(entry.settings.channelId)?.name || entry.settings.name, channels.get(entry.settings.channelId)?.name === entry.settings.name ? entry.settings.lines : undefined, enabled && activeName === (channels.get(entry.settings.channelId)?.name || entry.settings.name));
   else {
     const agent = agents.get(entry.settings.agentId) || config.agents.find(a => a.id === entry.settings.agentId);
@@ -93,13 +104,10 @@ function render(context, entry) {
 }
 function renderAll() { for (const [context, entry] of contexts) render(context, entry); }
 function updateAnimation() {
-  const needed = enabled && health === 'ready' && [...contexts.values()].some(entry => {
-    const state = agents.get(entry.settings.agentId)?.status;
-    return state === 'working' || state === 'waiting';
-  });
+  const needed = enabled && health === 'ready' && [...contexts.values()].some(animated);
   if (needed && !animation) animation = setInterval(() => {
     for (const [context, entry] of contexts) {
-      if (['working', 'waiting'].includes(agents.get(entry.settings.agentId)?.status)) render(context, entry);
+      if (animated(entry)) render(context, entry);
     }
   }, 125);
   if (!needed && animation) { clearInterval(animation); animation = undefined; }
@@ -211,6 +219,14 @@ async function sectionsFor(id) {
 }
 async function activate(context, settings) {
   if (settings.kind === 'toggle') return toggle(context);
+  if (settings.kind === 'folder' || settings.kind === 'back') {
+    const device = contexts.get(context)?.device;
+    if (!device || (settings.kind === 'folder' && !settings.profile)) { send('showAlert', context, {}); return; }
+    // Without a profile name Stream Deck returns to the previously active profile.
+    socket.send(JSON.stringify({ event: 'switchToProfile', context: options.pluginUUID, device,
+      payload: settings.kind === 'folder' ? { profile: settings.profile } : {} }));
+    return;
+  }
   if (uiBusy) return;
   uiBusy = true;
   uiRevision++;
@@ -245,7 +261,7 @@ socket.on('message', data => {
   try {
     const event = JSON.parse(String(data));
     if (event.event === 'willAppear' || event.event === 'didReceiveSettings') {
-      const entry = { settings: event.payload.settings || {} };
+      const entry = { settings: event.payload.settings || {}, device: event.device };
       contexts.set(event.context, entry);
       render(event.context, entry);
       updateAnimation();

@@ -20,6 +20,19 @@ function nameLine(name, y = 110) {
   const size = text.length > 13 ? 12 : text.length > 9 ? 14 : 16;
   return `<text x="72" y="${y}" fill="#f3f6fc" font-size="${size}" font-weight="700">${xml(text)}</text>`;
 }
+export function workingBalls(seconds, y = 128) {
+  return [0,1,2].map(i => `<circle cx="${60+i*12}" cy="${(y-Math.max(0,Math.sin(seconds*5-i*.8))*8).toFixed(2)}" r="3.5" fill="url(#ball)"/>`).join('');
+}
+export function folderImage(name = '', state = 'ready', seconds = 0) {
+  const accent = '#63b4ff';
+  return svg(`<rect x="22" y="12" width="100" height="3" rx="1.5" fill="${accent}"/>
+  <path d="M40 30h22l7 8h35a5 5 0 0 1 5 5v31a5 5 0 0 1-5 5H40a5 5 0 0 1-5-5V35a5 5 0 0 1 5-5z" fill="${accent}" fill-opacity=".22" stroke="${accent}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M35 46h74" stroke="${accent}" stroke-width="4"/>
+  ${name ? nameLine(name, 104) : ''}${state === 'working' ? workingBalls(seconds, 126) : ''}`, accent);
+}
+export function backImage() {
+  return svg(`<path d="M86 42L56 72l30 30" fill="none" stroke="#63b4ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`, '#63b4ff');
+}
 export function agentImage(agent, state = agent.status, seconds = 0, active = false) {
   const [, accent] = stateStyles[state] || stateStyles.error;
   const profile = bloubAvatarProfile(agent.avatarSeed || agent.id, agent.avatarHue ?? null, agent.avatarColor ?? null);
@@ -34,7 +47,7 @@ export function agentImage(agent, state = agent.status, seconds = 0, active = fa
     ? `<g transform="${eye.matrix} scale(1 ${lid.toFixed(2)})"><image href="${agent.eyeImage}" x="${-eye.w*.6}" y="${-eye.h*.58}" width="${eye.w*1.2}" height="${eye.h*1.16}" preserveAspectRatio="none"/></g>`
     : `<path d="${eye.d}" transform="${eye.matrix} scale(1 ${lid.toFixed(2)})" fill="#141c29"/>`).join('');
   const body = `<g transform="translate(72 57) scale(.39)">${head}${eyes}</g>`;
-  const working = state === 'working' ? [0,1,2].map(i => `<circle cx="${60+i*12}" cy="${(128-Math.max(0,Math.sin(seconds*5-i*.8))*8).toFixed(2)}" r="3.5" fill="url(#ball)"/>`).join('') : '';
+  const working = state === 'working' ? workingBalls(seconds) : '';
   const warning = ['error','missing','offline'].includes(state) ? `<text x="72" y="129" fill="${accent}" font-size="11">!</text>` : state === 'off' ? `<path d="M68 120v9M76 120v9" stroke="${accent}" stroke-width="3"/>` : '';
   return svg(`${body}${nameLine(agent.name)}${working}${warning}<rect x="22" y="12" width="100" height="3" rx="1.5" fill="${accent}"/>`, accent, active);
 }

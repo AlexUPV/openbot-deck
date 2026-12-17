@@ -60,6 +60,27 @@ class ProfileSetupTest(unittest.TestCase):
             self.run_setup()
         self.assertEqual(module.fingerprints(self.profile), before)
 
+    def test_folders_use_plugin_buttons_and_keep_loose_agents(self):
+        plugin = self.private / (module.PLUGIN_ID + ".sdPlugin") / "config.json"
+        plugin.write_text(json.dumps({
+            "agents": [{"id": "a1", "name": "One"}, {"id": "a2", "name": "Two"}, {"id": "a3", "name": "Loose"}],
+            "channels": [{"id": "fictional-channel", "name": "Example channel"}],
+            "folders": [{"id": "top", "name": "Work", "profile": "profiles/openbot-top", "agentIds": ["a1", "a2"]}]}))
+        before = module.fingerprints(self.profile)
+        for _ in range(2):
+            with patch.object(module, "PRIVATE", self.private), patch.object(module.subprocess, "run") as running:
+                running.return_value.returncode = 1
+                with contextlib.redirect_stdout(io.StringIO()):
+                    module.configure(self.profile, 1, 3, ["fictional-channel"], folders=True)
+        page = json.loads((self.profile / "Profiles/C/manifest.json").read_text())["Controllers"][0]["Actions"]
+        folders = \
+            [a for a in page.values() if a.get("Settings", {}).get("kind") == "folder"]
+        self.assertEqual(len(folders), 1)
+        self.assertEqual(folders[0]["Settings"]["agentIds"], ["a1", "a2"])
+        self.assertEqual(folders[0]["Settings"]["profile"], "profiles/openbot-top")
+        agents = [a["Settings"]["name"] for a in page.values() if a.get("Settings", {}).get("kind") == "agent"]
+        self.assertEqual(agents, ["Loose"])
+        self.assertEqual(module.fingerprints(self.profile).keys(), before.keys())
 
 if __name__ == "__main__":
     unittest.main()

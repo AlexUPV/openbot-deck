@@ -19,6 +19,8 @@ for path in paths:
     if not (backup / path).is_file() or not (profile / path).is_file():
         raise SystemExit("A backup or destination page is missing; nothing was changed.")
     print(f"Restore: {path}")
+for page_id in report.get("folders", []):
+    print(f"Remove folder page: Profiles/{page_id.upper()}")
 if not args.apply:
     raise SystemExit("Preview only. Quit Stream Deck and repeat with --apply to restore these pages.")
 if subprocess.run(["/usr/bin/pgrep", "-x", "Stream Deck"], capture_output=True).returncode == 0:
@@ -28,4 +30,9 @@ for path in paths:
     (safety / path).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(profile / path, safety / path)
     shutil.copy2(backup / path, profile / path)
+for page_id in report.get("folders", []):
+    folder_dir = profile / "Profiles" / page_id.upper()
+    if folder_dir.is_dir():
+        shutil.copytree(folder_dir, safety / "Profiles" / page_id.upper())
+        shutil.rmtree(folder_dir)
 print("Restored target pages; a safety copy was saved first.")
