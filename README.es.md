@@ -1,4 +1,4 @@
-# OpenBot Deck · 0.3.2
+# OpenBot Deck · 0.3.3
 
 [English](README.md) · [Instalación](setup/README.es.md) · [Licencia](LICENSE) · [Política del proyecto](CONTRIBUTING.es.md)
 
@@ -72,7 +72,7 @@ El flujo de GitHub ejecuta en Linux las pruebas de lógica y los datos/controles
 
 ## Una semilla para que otros continúen
 
-Las versiones 0.1.0 a 0.3.2 se ofrecen como punto de partida. El repositorio de origen está pensado como referencia congelada, no como una cola de aportaciones mantenida. Haz un fork y desarrolla tu propia continuación bajo licencia MIT. No se promete atender incidencias, pull requests, integraciones ni soporte. Podría enlazarse una continuación recomendada si su responsable acepta. Cada fork debe elegir su propia fuente de actualizaciones; nunca se cambia automáticamente la confianza a otra persona.
+Las versiones 0.1.0 a 0.3.3 se ofrecen como punto de partida. El repositorio de origen está pensado como referencia congelada, no como una cola de aportaciones mantenida. Haz un fork y desarrolla tu propia continuación bajo licencia MIT. No se promete atender incidencias, pull requests, integraciones ni soporte. Podría enlazarse una continuación recomendada si su responsable acepta. Cada fork debe elegir su propia fuente de actualizaciones; nunca se cambia automáticamente la confianza a otra persona.
 
 Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md), [SECURITY.es.md](SECURITY.es.md) y [CHANGELOG.es.md](CHANGELOG.es.md). Bloub conserva su licencia MIT, incluida en [docs/LICENSE-Bloub.txt](docs/LICENSE-Bloub.txt).
 

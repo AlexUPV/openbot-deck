@@ -1,4 +1,4 @@
-# OpenBot Deck · 0.3.2
+# OpenBot Deck · 0.3.3
 
 [Español](README.es.md) · [Setup](setup/README.md) · [License](LICENSE) · [Project policy](CONTRIBUTING.md)
 
@@ -72,7 +72,7 @@ The GitHub workflow runs source logic and fictional database/control tests on Li
 
 ## A seed for others to continue
 
-Versions 0.1.0 to 0.3.2 are starting points. The originating repository is intended as a frozen reference, not a maintained contribution queue. Please fork it and run your own continuation under the MIT license. Do not expect issues, pull requests, automatic merging or support to be managed here. A recommended continuation may be linked later if its maintainer agrees. Forks must choose their own release source; this project never silently switches update trust to someone else.
+Versions 0.1.0 to 0.3.3 are starting points. The originating repository is intended as a frozen reference, not a maintained contribution queue. Please fork it and run your own continuation under the MIT license. Do not expect issues, pull requests, automatic merging or support to be managed here. A recommended continuation may be linked later if its maintainer agrees. Forks must choose their own release source; this project never silently switches update trust to someone else.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md). Bloub artwork/code is used under its own MIT license, reproduced in [docs/LICENSE-Bloub.txt](docs/LICENSE-Bloub.txt).
 

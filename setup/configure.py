@@ -17,7 +17,7 @@ FOLDER = "com.elgato.streamdeck.profile.openchild"
 
 def action(kind, title, **settings):
     return {"ActionID": str(uuid.uuid4()), "LinkedTitle": True, "Name": title,
-            "Plugin": {"Name": "OpenBot · Agentes", "UUID": PLUGIN_ID, "Version": "0.3.2.0"},
+            "Plugin": {"Name": "OpenBot · Agentes", "UUID": PLUGIN_ID, "Version": "0.3.3.0"},
             "Resources": None, "Settings": {"kind": kind, **settings}, "State": 0,
             "States": [{"Title": "", "ShowTitle": False}], "UUID": PLUGIN_ID + "." + kind}
 

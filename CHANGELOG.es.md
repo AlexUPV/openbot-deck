@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## 0.3.3 — Actualizar carpetas
+
+- La tecla Actualizar reescribe las teclas de las carpetas ya instaladas: los agentes nuevos aparecen en su carpeta sin que Stream Deck vuelva a pedir instalar perfiles. Solo una carpeta nueva lo pide una vez.
+
 ## 0.3.2 — Icono de actualizar
 
 - Más separación entre las dos flechas del icono de actualizar.

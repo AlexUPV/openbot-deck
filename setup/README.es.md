@@ -74,4 +74,4 @@ Se conserva en las siguientes compilaciones. Sin repositorio no se hacen consult
 npm run package
 ```
 
-Comparte únicamente `OpenBot_Deck_0.3.2_Source.zip`. Se incluyen archivos de una lista explícita de código, pruebas, documentación e instalación. Quedan fuera dependencias, complementos generados, identificadores personales, capturas, registros y copias de perfiles. Nunca compartas `local_dont_share/` ni el directorio padre completo.
+Comparte únicamente `OpenBot_Deck_0.3.3_Source.zip`. Se incluyen archivos de una lista explícita de código, pruebas, documentación e instalación. Quedan fuera dependencias, complementos generados, identificadores personales, capturas, registros y copias de perfiles. Nunca compartas `local_dont_share/` ni el directorio padre completo.

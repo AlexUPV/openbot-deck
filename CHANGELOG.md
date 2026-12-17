@@ -2,6 +2,10 @@
 
 [Español](CHANGELOG.es.md)
 
+## 0.3.3 — Folder refresh
+
+- The refresh key now updates the keys of folders that are already installed, so new agents show up in their folder without Stream Deck asking to install profiles again. Only a brand-new folder asks once.
+
 ## 0.3.2 — Refresh icon
 
 - More space between the two arrows of the refresh icon.
